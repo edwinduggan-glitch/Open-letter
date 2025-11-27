@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Signature Collector</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .signature-list {
+            /* Reduced height to allow more space for the letter content in the live view */
+            max-height: 250px; 
+            overflow-y: auto;
+        }
+        /* Style for the copy button when it shows success */
+        .copy-success {
+            background-color: #10B981 !important; /* Green-500 */
+            border-color: #059669 !important; /* Green-600 */
+        }
+
+        /* --- PRINT/PDF STYLES (New) --- */
+        @media print {
+            /* Reset body/app container for clean printout */
+            body > div#app {
+                width: 100%;
+                max-width: none;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+            }
+            .bg-white, .shadow-2xl {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            /* Hide all interactive elements, headers, and UI components */
+            .bg-blue-50, #signature-form, #share-section, #generate-pdf-button, h1, p.text-gray-600.mb-6 {
+                display: none !important;
+            }
+            /* Ensure the main letter content takes up full page width */
+            #open-letter-section {
+                border: none !important;
+                padding: 0 !important;
+                background-color: white !important;
+            }
+            /* Reset scroll view to show all signatures for printing */
+            .signature-list {
+                max-height: none !important;
+                overflow-y: visible !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+            /* Clean up signature list look for print */
+            #signatures-list {
+                background-color: transparent !important;
+                box-shadow: none !important;
+                margin-top: 10px;
+            }
+            .py-3 {
+                padding-top: 5px !important;
+                padding-bottom: 5px !important;
+            }
+            .text-xs {
+                font-size: 10px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="min-h-screen p-4 sm:p-8 flex items-start justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-lg">
+            <!-- UPDATED HEADING -->
+            <h1 class="text-3xl font-extrabold text-blue-800 mb-2">Enact Jade’s Law Now!</h1>
+            <p class="text-gray-600 mb-6">Lend your support to the campaign! Review the letter and add your name below.</p>
+
+            <!-- User ID Display (MANDATORY for multi-user/public apps) -->
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-3 mb-6 rounded-lg text-sm">
+                <p class="font-medium text-blue-700">Your Session ID (for sharing/reference):</p>
+                <code id="user-id-display" class="block mt-1 text-xs break-all">Authenticating...</code>
+            </div>
+
+            <!-- 1. OPEN LETTER CONTENT SECTION -->
+            <div id="open-letter-section" class="mb-8 p-6 bg-gray-50 border border-gray-200 rounded-xl">
+                
+                
+                <h2 class="text-2xl font-bold text-blue-700 mb-4">Urge the Immediate Commencement of Jade's Law</h2>
+                
+                <div id="letter-body" class="text-gray-700 leading-relaxed mb-6 text-sm sm:text-base">
+                    <!-- Recipient -->
+                    <p class="mb-3 font-semibold">The Rt Hon David Lammy MP</p>
+                    <p class="mb-3 font-semibold">Secretary of State for Justice and Deputy Lord Chancellor</p>
+                    <p class="mb-5 italic">Dear Secretary of State,</p>
+                    <p class="mb-3 font-bold text-lg text-red-700">IMMEDIATE ACTION REQUIRED: Commence Jade’s Law (Section 18 of the Victims and Prisoners Act 2024)</p>
+                    
+                    <!-- Introduction -->
+                    <p class="mb-3">
+                        The passing of the Victims and Prisoners Act 2024 was a landmark moment, hailed as a victory for justice and a promise of protection for children bereaved by domestic homicide. 
+                    </p>
+                    <p class="mb-3">
+                        We, the undersigned, write to demand the immediate commencement of a crucial provision: **Jade's Law.**
+                    </p>
+                    <p class="mb-3">
+                        This essential element, which mandates the automatic suspension of parental responsibility for a parent convicted of the murder or manslaughter of the other parent, remains frustratingly dormant on the statute book. 
+                    </p>
+                    <p class="mb-3">
+                        The failure by the Ministry of Justice to issue a Commencement Order has provoked widespread frustration and profound disappointment among victim advocacy groups, parliamentary campaigners, and, most acutely, the families still enduring the trauma it was designed to alleviate.
+                    </p>
+                    
+                    <!-- Core Frustration -->
+                    <p class="mb-3 font-semibold text-gray-800">The core of our frustration lies in the failure to deliver the intended, immediate relief.</p>
+                    <p class="mb-3">
+                        Under the current, un-enacted law, a convicted killer retains their legal status as a parent from behind bars. This means that, even after a murder conviction, the bereaved family member—often a grandparent or a sibling now caring for the children—must still seek permission from the court to restrict the killer's parental rights. They are forced into long, costly, and emotionally devastating Family Court battles with the very person who shattered their family.
+                    </p>
+
+                    <!-- Consequences List -->
+                    <p class="mb-3">
+                        Organisations and campaigners, including the family of the late Jade Ward after whom the law is named, have consistently highlighted that this bureaucratic delay results in:
+                    </p>
+                    <ul class="list-disc list-inside ml-4 space-y-2 text-sm text-gray-700 mb-4">
+                        <li><span class="font-medium text-gray-900">Continued Trauma:</span> Families cannot make fundamental decisions about a child's counselling, schooling, or even holidays without risking legal challenge from the perpetrator.</li>
+                        <li><span class="font-medium text-gray-900">Legal Inequity:</span> The current system forces the grieving, law-abiding carer to spend precious time and resources on a legal fight that should be rendered unnecessary by the murder conviction itself.</li>
+                        <li><span class="font-medium text-gray-900">Welfare Risk:</span> The killer retains the right to exercise parental responsibility until a new court order is granted, prolonging a period of instability and distress for vulnerable children.</li>
+                    </ul>
+                    <p class="mb-3">
+                        The Act exists, the political will was demonstrated, but the administrative hurdle of issuing a Commencement Order remains, leaving a gaping hole in the protection framework.
+                    </p>
+
+                    <!-- Personal Statement -->
+                    <p class="mb-4 border-l-4 border-yellow-500 pl-4 py-2 bg-yellow-50 text-sm italic">
+                        As the campaigner who first developed and championed the legal framework that became the basis for Jade's Law (Section 18), I, Edwin Duggan, view this continued delay with profound disappointment and sadness. To have conceived of a solution—a simple, logical, automatic mechanism that shields children from a killer's influence and prevents further victimisation—and to have fought the initial governmental resistance to that change, only to see it stalled at the final, bureaucratic stage, is heartbreaking.
+                    </p>
+
+                    <!-- The Demand -->
+                    <p class="mb-3 text-lg font-extrabold text-blue-800">OUR CALL TO ACTION: COMMENCE SECTION 18 NOW</p>
+                    <p class="mb-3">
+                        The framework for Jade's Law was always intended to be a swift and immediate safeguard upon sentencing. It was a clear-cut response to a clear-cut injustice. The delay sends a disheartening message.
+                    </p>
+                    <p class="mb-3">
+                        We, who have signed this letter, call for the following immediate action:
+                    </p>
+                    <ul class="list-disc list-inside ml-4 space-y-2 text-base font-bold text-gray-800 mb-4">
+                        <li>The Ministry of Justice must formally enact and commence Section 18 of the Victims and Prisoners Act 2024 without further delay, making Jade's Law a legal reality for every family broken by domestic homicide.</li>
+                    </ul>
+                    <p class="mb-3 font-semibold">
+                        We expect a swift response and confirmation of the commencement date.
+                    </p>
+
+                    <!-- Closing -->
+                    <p class="text-lg font-semibold mt-6">
+                        Sincerely,
+                    </p>
+                    <p class="font-medium">Edwin Duggan, LLB(Hons)</p>
+                    <p class="text-sm text-gray-600">Architect of the Jade's Law Legal Framework</p>
+                    <p class="text-sm text-gray-600">On behalf of the victims of domestic homicide and the children left bereft of a parent, and The Undersigned (The collective digital signatories).</p>
+                </div>
+                
+                <!-- 2. SIGNATURES AT THE BASE OF THE LETTER -->
+                <!-- The names will be dynamically loaded here, directly under the letter -->
+                <h3 class="text-xl font-bold text-gray-800 border-t pt-4 mt-4">Signatures of Support (<span id="signature-count">0</span>)</h3>
+                <p class="text-gray-600 mb-4 text-sm">The following supporters have officially signed this call to action:</p>
+
+                <div id="signatures-list" class="signature-list bg-white p-4 rounded-lg border border-gray-200 divide-y divide-gray-200 shadow-inner">
+                    <p class="text-center text-gray-500 py-4" id="loading-message">Loading signatures...</p>
+                    <!-- Signatures will be appended here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- 3. SIGNATURE FORM (Call to Action) -->
+            <h2 class="text-2xl font-bold text-blue-700 mb-4">Add Your Name</h2>
+            <form id="signature-form" class="space-y-4 mb-8">
+                <div>
+                    <label for="signature-name" class="block text-sm font-medium text-gray-700 mb-1">Your Full Name (Required):</label>
+                    <input type="text" id="signature-name" placeholder="Enter your name" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out shadow-sm">
+                </div>
+                <!-- UPDATED AFFILIATION FIELD FOR UK SPELLING -->
+                <div>
+                    <label for="signature-affiliation" class="block text-sm font-medium text-gray-700 mb-1">Affiliation / Organisation (Optional):</label>
+                    <input type="text" id="signature-affiliation" placeholder="e.g., Victims Support Group, Concerned Citizen"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out shadow-sm">
+                </div>
+                <button type="submit" id="submit-button" disabled
+                        class="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg">
+                    Sign the Letter
+                </button>
+                <p id="message-box" class="text-sm text-center text-red-500 h-4"></p>
+            </form>
+
+            <!-- 4. SHARING SECTION -->
+            <div id="share-section" class="pt-6 border-t border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Share This Campaign</h2>
+                <p class="text-gray-600 mb-4 text-sm">Help us gain momentum by sharing this link with your network.</p>
+                
+                <!-- Updated Grid to fit 4 buttons -->
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <!-- Copy Link Button (Primary for Email/Messaging) -->
+                    <button id="copy-link-button" 
+                            class="flex items-center justify-center p-3 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition duration-150 ease-in-out">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.724l-.248-.248L11.503 12l-.248-.248L10.003 10.752m1.002 0l-1.414 1.414m.707.707l1.414-1.414M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 10-5.656-5.656l-1.102 1.101"></path></svg>
+                        Copy Link
+                    </button>
+
+                    <!-- LinkedIn Share Button (New) -->
+                    <a id="linkedin-share-button" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center justify-center p-3 bg-blue-700 text-white font-semibold rounded-lg hover:bg-blue-800 transition duration-150 ease-in-out">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.381 1.11-2.5 2.48-2.5s2.48 1.119 2.48 2.5zm0 9c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.381 1.11-2.5 2.48-2.5s2.48 1.119 2.48 2.5zm11.53 1.29l-.022.022.016-.022c.28-.31.455-.737.455-1.18v-5.46c0-1.637-1.332-2.969-2.968-2.969h-4.992v1.517h4.992c.801 0 1.45.649 1.45 1.45v5.46h-4.492c-.08 0-.156.024-.223.064-.093.056-.168.136-.217.234-.047.094-.074.204-.074.316v1.45c0 .35.15.688.423.945.273.256.643.398 1.025.398h4.492v1.517h-4.992c-1.636 0-2.968-1.332-2.968-2.969v-1.969h-1.517v4.484h-1.503v-4.484H2.49c-1.37 0-2.48 1.119-2.48 2.5v7.469h1.517v-7.469c0-.491.399-.89.89-.89h4.992v10.967h1.517v-10.967h5.969z"/></svg>
+                        LinkedIn
+                    </a>
+
+                    <!-- Twitter/X Share Button -->
+                    <a id="twitter-share-button" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center justify-center p-3 bg-sky-500 text-white font-semibold rounded-lg hover:bg-sky-600 transition duration-150 ease-in-out">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.996h3.407l-6.84 8.718 7.373 10.744h-6.195l-4.745-7.394-5.694 7.394H.416l7.147-9.458L.422 1.996h6.326l4.238 5.766L18.901 1.996zM17.485 20h2.383L5.343 3.978H2.865l14.62 16.022z"/></svg>
+                        Share on X
+                    </a>
+
+                    <!-- Facebook Share Button -->
+                    <a id="facebook-share-button" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center justify-center p-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-150 ease-in-out">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.2 0-4.192 1.552-4.192 4.615v3.385z"/></svg>
+                        Share on FB
+                    </a>
+                </div>
+                
+                <!-- PDF/Print Button (Now triggers the passcode modal) -->
+                <button id="generate-pdf-button" 
+                        class="w-full px-4 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition duration-300 ease-in-out shadow-md hover:shadow-lg mt-4 flex items-center justify-center">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2v5H5v-5H7m12-9H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2zM10 5v4m4-4v4m-3 3v4"></path></svg>
+                    Generate Formal Document (Print/PDF)
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PASSCODE MODAL (New) -->
+    <div id="passcode-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-sm m-4">
+            <h3 class="text-xl font-bold text-red-600 mb-4">Security Check Required</h3>
+            <p class="text-gray-700 mb-4">Enter the administrative passcode to generate the formal PDF document.</p>
+            <input type="password" id="passcode-input" placeholder="Passcode" 
+                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 mb-4">
+            <div class="flex justify-end space-x-3">
+                <button id="cancel-passcode" class="px-4 py-2 text-gray-600 rounded-lg hover:bg-gray-100">Cancel</button>
+                <button id="submit-passcode" class="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 disabled:opacity-50">Submit</button>
+            </div>
+            <p id="passcode-error" class="text-sm text-center text-red-500 mt-3 h-4"></p>
+        </div>
+    </div>
+
+    <!-- Firebase Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, query, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-lite.js";
+
+        // Global Firebase Variables (Mandatory structure)
+        let app;
+        let db;
+        let auth;
+        let userId = '';
+        let signaturesCollectionRef = null;
+
+        // --- Configuration and Initialization ---
+
+        // 1. Get mandatory global variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const SIGNATURES_PATH = `/artifacts/${appId}/public/data/signatures`;
+
+        const submitButton = document.getElementById('submit-button');
+        const nameInput = document.getElementById('signature-name');
+        const affiliationInput = document.getElementById('signature-affiliation');
+        const signatureList = document.getElementById('signatures-list');
+        const signatureCount = document.getElementById('signature-count');
+        const loadingMessage = document.getElementById('loading-message');
+        const messageBox = document.getElementById('message-box');
+        
+        // Share button references
+        const copyLinkButton = document.getElementById('copy-link-button');
+        const campaignTitle = document.title;
+        const campaignUrl = window.location.href; 
+        
+        // PDF/Print button reference
+        const generatePdfButton = document.getElementById('generate-pdf-button');
+        
+        // --- PASSCODE CONFIGURATION (New) ---
+        const ADMIN_PASSCODE = "JadesLaw2025"; // The secret key
+
+        // --- Modal element references (New) ---
+        const passcodeModal = document.getElementById('passcode-modal');
+        const passcodeInput = document.getElementById('passcode-input');
+        const submitPasscodeButton = document.getElementById('submit-passcode');
+        const cancelPasscodeButton = document.getElementById('cancel-passcode');
+        const passcodeError = document.getElementById('passcode-error');
+        
+        /**
+         * Copies the given text to the clipboard and provides visual feedback.
+         * @param {string} text - The text to copy.
+         * @param {HTMLElement} buttonElement - The button element that was clicked.
+         */
+        function copyToClipboard(text, buttonElement) {
+            // Fallback for secure contexts where navigator.clipboard might fail in an iframe
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed'; // Avoid scrolling to bottom
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const originalText = buttonElement.textContent;
+                    const originalClass = buttonElement.className;
+                    
+                    buttonElement.textContent = 'Copied!';
+                    buttonElement.classList.add('copy-success');
+                    
+                    setTimeout(() => {
+                        buttonElement.textContent = originalText;
+                        buttonElement.className = originalClass; // Revert classes
+                    }, 2000);
+                } else {
+                    messageBox.textContent = 'Copy failed. Please copy the link manually.';
+                }
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+                messageBox.textContent = 'Copy failed. Please copy the link manually.';
+            }
+            document.body.removeChild(textarea);
+        }
+
+        /**
+         * Sets up the share button links and listeners.
+         * (Optimized for robustness in deployment environment. NOTE on sandbox URL limitation added.)
+         */
+        function setupSharing() {
+            // NOTE: In this development environment (iframe/sandbox), window.location.href returns a
+            // long, temporary URL that social platforms often reject or cannot resolve, leading to a 404.
+            // This is NOT a bug in the code structure below. On a live public domain, this code is correct.
+            const encodedUrl = encodeURIComponent(campaignUrl);
+            
+            // Text optimized for Twitter/X
+            const encodedTweetText = encodeURIComponent(`Sign the petition for Jade's Law! We urge the immediate commencement of Section 18 of the Victims and Prisoners Act 2024. ${campaignTitle}`);
+            
+            // Text optimized for LinkedIn (using the main campaign title)
+            const encodedTitle = encodeURIComponent(campaignTitle); 
+
+            // 2. LinkedIn Share (Using minimal required parameters: url and title)
+            const linkedInUrl = `https://www.linkedin.com/shareArticle?mini=true&url=${encodedUrl}&title=${encodedTitle}`;
+            document.getElementById('linkedin-share-button').href = linkedInUrl;
+
+            // 3. Twitter/X Share
+            const twitterUrl = `https://twitter.com/intent/tweet?text=${encodedTweetText}&url=${encodedUrl}`;
+            document.getElementById('twitter-share-button').href = twitterUrl;
+
+            // 4. Facebook Share (Only requires the URL parameter)
+            const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+            document.getElementById('facebook-share-button').href = facebookUrl;
+
+            // 5. Copy Link Listener
+            copyLinkButton.addEventListener('click', () => {
+                copyToClipboard(campaignUrl, copyLinkButton);
+            });
+        }
+        
+        /**
+         * Shows the passcode modal. (New)
+         */
+        function showPasscodeModal() {
+            passcodeModal.classList.remove('hidden');
+            passcodeInput.value = '';
+            passcodeError.textContent = '';
+            // Ensure the focus is on the input field when the modal opens
+            setTimeout(() => passcodeInput.focus(), 100); 
+        }
+
+        /**
+         * Hides the passcode modal. (New)
+         */
+        function hidePasscodeModal() {
+            passcodeModal.classList.add('hidden');
+        }
+
+        /**
+         * Checks the entered passcode and triggers print or shows an error. (New)
+         */
+        function checkPasscode() {
+            passcodeError.textContent = '';
+            const enteredCode = passcodeInput.value.trim();
+
+            if (enteredCode === ADMIN_PASSCODE) {
+                hidePasscodeModal();
+                // SUCCESS: Trigger the print dialog
+                window.print();
+            } else {
+                passcodeError.textContent = 'Incorrect passcode. Access denied.';
+                passcodeInput.value = '';
+                passcodeInput.focus();
+            }
+        }
+
+        /**
+         * Sets up the password protection logic for the PDF generation. (New)
+         */
+        function setupPasscodeSecurity() {
+            // 1. Attach the main button handler to show the modal
+            generatePdfButton.addEventListener('click', showPasscodeModal);
+
+            // 2. Attach handlers for the modal
+            cancelPasscodeButton.addEventListener('click', hidePasscodeModal);
+            submitPasscodeButton.addEventListener('click', checkPasscode);
+            
+            // Allow Enter key to submit the code when focused on the input
+            passcodeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkPasscode();
+                }
+            });
+        }
+
+        /**
+         * Converts Firestore Timestamp to a formatted string.
+         * @param {object} timestamp - The Firestore Timestamp object.
+         * @returns {string} Formatted date/time string.
+         */
+        function formatTimestamp(timestamp) {
+            if (timestamp && typeof timestamp.toDate === 'function') {
+                return timestamp.toDate().toLocaleString();
+            }
+            return 'Just now';
+        }
+
+        /**
+         * Renders the list of signatures to the UI.
+         * @param {Array<object>} signatures - Array of signature objects from Firestore.
+         */
+        function renderSignatures(signatures) {
+            signatureList.innerHTML = ''; // Clear existing list
+            loadingMessage.classList.add('hidden');
+
+            if (signatures.length === 0) {
+                signatureList.innerHTML = '<p class="text-center text-gray-500 py-4">Be the first to sign!</p>';
+                signatureCount.textContent = '0';
+                return;
+            }
+
+            // Sort in memory by timestamp descending, as orderBy can require indexes
+            signatures.sort((a, b) => {
+                const timeA = a.timestamp?.toMillis ? a.timestamp.toMillis() : 0;
+                const timeB = b.timestamp?.toMillis ? b.timestamp.toMillis() : 0;
+                return timeB - timeA;
+            });
+
+            signatures.forEach(signature => {
+                const item = document.createElement('div');
+                item.className = 'py-3 flex justify-between items-center';
+
+                // Container for Name and Affiliation (allowing two lines)
+                const detailContainer = document.createElement('div');
+                detailContainer.className = 'flex flex-col flex-grow min-w-0 pr-2';
+
+                const nameElement = document.createElement('span');
+                nameElement.className = 'text-gray-900 font-medium break-words';
+                nameElement.textContent = signature.name || 'Anonymous Signer';
+                
+                detailContainer.appendChild(nameElement);
+
+                // Display affiliation if present
+                if (signature.affiliation && signature.affiliation.trim()) {
+                    const affiliationElement = document.createElement('span');
+                    affiliationElement.className = 'text-xs text-gray-500 italic break-words mt-0.5';
+                    // The stored data still uses the key 'affiliation', but the display text is updated
+                    affiliationElement.textContent = `Affiliation: ${signature.affiliation}`;
+                    detailContainer.appendChild(affiliationElement);
+                }
+
+                const timeElement = document.createElement('span');
+                timeElement.className = 'text-xs text-gray-500 whitespace-nowrap self-start pt-1';
+                timeElement.textContent = formatTimestamp(signature.timestamp);
+
+                item.appendChild(detailContainer);
+                item.appendChild(timeElement);
+                signatureList.appendChild(item);
+            });
+
+            signatureCount.textContent = signatures.length;
+        }
+
+        /**
+         * Sets up the real-time listener for signatures using onSnapshot.
+         */
+        function setupRealtimeListener() {
+            if (!db || !userId) {
+                console.error("Firestore DB not initialized or User ID missing.");
+                return;
+            }
+
+            signaturesCollectionRef = collection(db, SIGNATURES_PATH);
+            const q = query(signaturesCollectionRef);
+
+            // Listen for real-time updates
+            onSnapshot(q, (snapshot) => {
+                const signatures = [];
+                snapshot.forEach((doc) => {
+                    signatures.push({ id: doc.id, ...doc.data() });
+                });
+                renderSignatures(signatures);
+            }, (error) => {
+                console.error("Error fetching signatures:", error);
+                messageBox.textContent = "Error loading list. Check console for details.";
+                loadingMessage.textContent = "Failed to load signatures.";
+            });
+        }
+
+        /**
+         * Handles the submission of a new signature.
+         * @param {Event} e - The form submission event.
+         */
+        async function addSignature(e) {
+            e.preventDefault();
+            messageBox.textContent = '';
+            const name = nameInput.value.trim();
+            const affiliation = affiliationInput.value.trim(); // Get new field value
+
+            if (!name) {
+                messageBox.textContent = 'Please enter your name.';
+                return;
+            }
+            if (!signaturesCollectionRef) {
+                messageBox.textContent = 'App is still connecting to the database.';
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Adding...';
+
+            try {
+                const newSignature = {
+                    name: name,
+                    affiliation: affiliation, // Save affiliation
+                    timestamp: serverTimestamp(),
+                    userId: userId,
+                };
+
+                await addDoc(signaturesCollectionRef, newSignature);
+
+                nameInput.value = ''; // Clear input on success
+                affiliationInput.value = ''; // Clear new input
+                messageBox.textContent = 'Signature added successfully! Thank you for your support.';
+
+            } catch (error) {
+                console.error("Error adding signature: ", error);
+                messageBox.textContent = "Failed to add signature. Try again.";
+            } finally {
+                submitButton.textContent = 'Sign the Letter';
+                submitButton.disabled = false;
+            }
+        }
+
+        /**
+         * Initializes Firebase and handles authentication.
+         */
+        async function initApp() {
+            try {
+                // Initialize Firebase services
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('Debug'); // Enable logging for debugging
+
+                // Handle authentication
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // Wait for the auth state to be resolved
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('user-id-display').textContent = userId;
+                        submitButton.disabled = false;
+                        setupRealtimeListener();
+                    } else {
+                        // This should ideally not happen if sign-in was successful, but handles logout/failure
+                        userId = crypto.randomUUID();
+                        document.getElementById('user-id-display').textContent = "Anonymous/Failed Auth ID: " + userId;
+                        submitButton.disabled = true;
+                        loadingMessage.textContent = "Authentication failed. Cannot load signatures.";
+                    }
+                });
+
+                // Attach form handler
+                document.getElementById('signature-form').addEventListener('submit', addSignature);
+                
+                // Setup sharing links
+                setupSharing();
+                
+                // Setup PDF/Print security
+                setupPasscodeSecurity();
+
+            } catch (e) {
+                console.error("Firebase initialization or authentication failed:", e);
+                document.getElementById('user-id-display').textContent = "ERROR: See console for details.";
+                messageBox.textContent = "Fatal Error: Cannot connect to database.";
+                submitButton.disabled = true;
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
+
